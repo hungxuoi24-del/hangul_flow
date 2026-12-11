@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.db
+
+# Node
+node_modules/
+dist/
+
+# Môi trường — không commit khóa
+.env
+
+# Kiểm thử UI
+frontend/screenshots/
+frontend/playwright-report/
+frontend/test-results/
+
+# Hệ điều hành
+Thumbs.db
+.DS_Store
+*.tsbuildinfo
