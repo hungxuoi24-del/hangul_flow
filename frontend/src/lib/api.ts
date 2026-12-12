@@ -25,6 +25,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {
+      credentials: "include",
       headers: { "Content-Type": "application/json", ...options.headers },
       ...options,
     });
@@ -61,7 +62,11 @@ export const api = {
     for (const f of files) form.append("files", f);
     let res: Response;
     try {
-      res = await fetch(`${BASE}${path}`, { method: "POST", body: form });
+      res = await fetch(`${BASE}${path}`, {
+        method: "POST",
+        credentials: "include",
+        body: form,
+      });
     } catch {
       throw new ApiError(0, "Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối mạng.");
     }
