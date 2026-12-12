@@ -29,6 +29,11 @@ def _is_secure(request: Request) -> bool:
     )
 
 
+def _cookie_samesite(request: Request) -> str:
+    # Frontend Vercel và API Render là cross-site; SameSite=None cần Secure.
+    return "none" if _is_secure(request) else "lax"
+
+
 def set_session_cookie(request: Request, response: Response, token: str) -> None:
     response.set_cookie(
         key=COOKIE_NAME,
@@ -36,13 +41,19 @@ def set_session_cookie(request: Request, response: Response, token: str) -> None
         max_age=SESSION_TTL_DAYS * 24 * 3600,
         httponly=True,
         secure=_is_secure(request),
-        samesite="lax",
+        samesite=_cookie_samesite(request),
         path="/",
     )
 
 
 def clear_session_cookie(request: Request, response: Response) -> None:
-    response.delete_cookie(key=COOKIE_NAME, path="/", httponly=True, secure=_is_secure(request), samesite="lax")
+    response.delete_cookie(
+        key=COOKIE_NAME,
+        path="/",
+        httponly=True,
+        secure=_is_secure(request),
+        samesite=_cookie_samesite(request),
+    )
 
 
 def create_session(db: Session, user: User) -> str:
