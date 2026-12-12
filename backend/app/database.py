@@ -7,9 +7,17 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from app.config import settings
 
 # SQLite cần check_same_thread=False vì FastAPI chạy sync handler trong threadpool
-connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
+is_sqlite = settings.database_url.startswith("sqlite")
+connect_args = {"check_same_thread": False} if is_sqlite else {}
 
-engine = create_engine(settings.database_url, connect_args=connect_args)
+# Neon có thể đóng kết nối idle. Pre-ping loại connection hỏng trước khi dùng,
+# còn recycle tránh giữ connection quá lâu trong pool.
+engine = create_engine(
+    settings.database_url,
+    connect_args=connect_args,
+    pool_pre_ping=True,
+    pool_recycle=300,
+)
 
 # Cho phép foreign key trên SQLite (mặc định tắt — bắt buộc để CASCADE hoạt động)
 if settings.database_url.startswith("sqlite"):
