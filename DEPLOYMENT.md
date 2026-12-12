@@ -153,4 +153,4 @@ psql "postgresql://...neondb?sslmode=require" < backup_hangulflow_YYYY-MM-DD.sql
 - **Render free:** 750 giờ/tháng — đủ 1 service chạy thường xuyên; ngủ sau 15 phút idle; 512 MB RAM. Nếu không chấp nhận độ trễ đánh thức, gói Starter $7/tháng luôn thức.
 - **Neon free:** 0.5 GB lưu trữ, 190 giờ compute/tháng — 7–8 người học từ vựng tiêu tốn rất ít (ước tính < 10 MB/năm). Vượt giới hạn compute sẽ tạm ngừng đến chu kỳ sau.
 - **Vercel free (Hobby):** dư tải cho một trang học tập cá nhân. Lưu ý: Hobby dành cho dự án phi thương mại.
-- **Gemini API (tùy chọn):** hạn mức miễn phí của gemini-2.5-flash đủ cho 7–8 người học (vài chục request/ngày). Hết quota → quiz/kế hoạch tự chuyển sang phương án không AI; chức năng giải thích AI và nhận diện ảnh sẽ báo tạm không khả dụng. Không cấu hình khóa thì mọi thứ khác hoạt động bình thường.
+- **Gemini API (tùy chọn):** model `gemini-3.5-flash-lite` có hạn mức miễn phí phù hợp cho 7–8 người học. Hết quota → quiz/kế hoạch tự chuyển sang phương án không AI; chức năng giải thích AI và nhận diện ảnh sẽ báo tạm không khả dụng. Không cấu hình khóa thì mọi thứ khác hoạt động bình thường.
