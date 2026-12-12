@@ -20,7 +20,18 @@ class TestLogin:
         # Cookie phiên đã được đặt
         assert "hf_session" in res.cookies
 
-    def test_login_wrong_password(self, client, anon_client):
+    def test_login_sets_cross_site_cookie_for_https_origin(self, client, anon_client):
+        user = make_user(client, "cookie_cross_site")
+        res = anon_client.post(
+            "/api/v1/auth/login",
+            json={"username": user["username"], "password": user["password"]},
+            headers={"Origin": "https://hangul-flow.vercel.app"},
+        )
+        assert res.status_code == 200
+        cookie = res.headers["set-cookie"].lower()
+        assert "samesite=none" in cookie
+        assert "secure" in cookie
+
         user = make_user(client, "dangnhap_sai")
         res = anon_client.post("/api/v1/auth/login", json={"username": user["username"], "password": "sai-roi"})
         assert res.status_code == 401

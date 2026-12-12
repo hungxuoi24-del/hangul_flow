@@ -21,11 +21,13 @@ COOKIE_NAME = "hf_session"
 
 
 def _is_secure(request: Request) -> bool:
-    # HTTPS trực tiếp hoặc đứng sau proxy (x-forwarded-proto), hoặc bật qua cấu hình
+    # HTTPS trực tiếp, sau proxy, hoặc request cross-site từ frontend HTTPS.
+    origin = request.headers.get("origin", "")
     return (
         settings.secure_cookies
         or request.url.scheme == "https"
         or request.headers.get("x-forwarded-proto") == "https"
+        or origin.startswith("https://")
     )
 
 
