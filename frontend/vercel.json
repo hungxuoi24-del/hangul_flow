@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://hangul-flow.onrender.com/api/:path*" },
+    { "source": "/((?!api/).*)", "destination": "/" }
+  ]
 }
