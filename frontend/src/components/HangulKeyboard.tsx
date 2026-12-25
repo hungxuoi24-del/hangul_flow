@@ -68,7 +68,7 @@ export default function HangulKeyboard({ value, onChange, onSubmit, placeholder,
                 type="button"
                 disabled={disabled}
                 onClick={() => push(v)}
-                className="lang-ko h-10 w-10 rounded-lg border border-neutral-200 bg-white text-lg text-neutral-800 transition-colors hover:border-primary-400 hover:bg-primary-50 active:bg-primary-100"
+                className="lang-ko h-10 w-10 min-h-11 min-w-11 rounded-lg border border-neutral-200 bg-white text-lg text-neutral-800 transition-colors hover:border-primary-400 hover:bg-primary-50 active:bg-primary-100 sm:h-10 sm:w-10"
               >
                 {v}
               </button>
@@ -82,7 +82,7 @@ export default function HangulKeyboard({ value, onChange, onSubmit, placeholder,
                 type="button"
                 disabled={disabled}
                 onClick={() => push(c)}
-                className="lang-ko h-10 w-10 rounded-lg border border-neutral-200 bg-white text-lg text-neutral-800 transition-colors hover:border-primary-400 hover:bg-primary-50 active:bg-primary-100"
+                className="lang-ko h-10 w-10 min-h-11 min-w-11 rounded-lg border border-neutral-200 bg-white text-lg text-neutral-800 transition-colors hover:border-primary-400 hover:bg-primary-50 active:bg-primary-100 sm:h-10 sm:w-10"
               >
                 {c}
               </button>

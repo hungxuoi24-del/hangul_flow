@@ -100,8 +100,8 @@
 - [x] Check-notebook (backend)
 - [x] Quiz 25 câu tình huống (sinh đủ 25 bằng vòng lặp xoay dạng)
 - [x] Report + homework (backend)
-- [ ] Hangul keyboard
-- [ ] Trang Buổi học hôm nay
-- [ ] Luyện nghe hội thoại (dùng đề nghe đã lưu trong phiên — làm cùng frontend)
+- [x] Hangul keyboard (bàn phím ảo ghép âm tiết, 37 test pass)
+- [x] Trang Buổi học hôm nay (/buoi-hoc, khôi phục tiến độ, chặn nhảy bước)
+- [x] Luyện nghe (Web Speech API ko-KR phát thật, đề lưu trong phiên)
 - [ ] Responsive audit
 - [ ] Full test + deploy + verify

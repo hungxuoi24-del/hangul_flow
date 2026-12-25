@@ -262,7 +262,7 @@ function WriteVocabStep({ onAdvanced }: SessionStepProps) {
           {showAnswer ? current?.korean : "Hiện đáp án"}
         </button>
       </div>
-      <div className="mt-5 flex justify-center gap-3">
+      <div className="mt-5 flex flex-wrap justify-center gap-3">
         <button
           onClick={() => { record(false); next(); }}
           className="rounded-xl border border-neutral-300 px-5 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
@@ -356,7 +356,7 @@ function CheckNotebookStep({ onAdvanced }: SessionStepProps) {
           className="mt-4 w-full rounded-xl border border-neutral-300 p-2.5 text-sm"
         />
         {preview && <img src={preview} alt="Ảnh vở đã chụp" className="mt-3 max-h-64 rounded-xl object-contain" />}
-        <div className="mt-4 flex gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
           <button
             onClick={() => void analyze()}
             disabled={!file || busy}
@@ -1010,7 +1010,7 @@ function ReportStep({ onAdvanced }: SessionStepProps) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { label: "Trắc nghiệm", ...report.quiz },
           { label: "Luyện viết", ...report.writing },
