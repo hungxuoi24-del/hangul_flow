@@ -15,7 +15,7 @@ from app.database import Base, engine
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Đăng ký tất cả model (bao gồm users/sessions) rồi tạo bảng nếu chưa có (dev).
+    # Đăng ký tất cả model (bao gồm users/sessions/study_sessions) rồi tạo bảng nếu chưa có (dev).
     # Triển khai production dùng Alembic migration.
     import app.auth_models  # noqa: F401
     import app.models  # noqa: F401
@@ -69,6 +69,7 @@ from app.routers import (  # noqa: E402
     quiz,
     review,
     settings as settings_router,
+    study,
     tasks,
     vocabularies,
 )
@@ -85,6 +86,7 @@ app.include_router(review.router)
 app.include_router(progress.router)
 app.include_router(settings_router.router)
 app.include_router(ai.router)
+app.include_router(study.router)
 
 
 @app.get("/api/v1/health", tags=["system"])

@@ -222,3 +222,49 @@ class Setting(Base):
     key: Mapped[str] = mapped_column(String(60), primary_key=True)
     value: Mapped[Any] = mapped_column(JSON)
     updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=_now, onupdate=_now)
+
+
+# ---------------------------------------------------------------------------
+# Study session — quy trình học hôm nay theo thứ tự bắt buộc
+# ---------------------------------------------------------------------------
+
+class StudyStep(str, enum.Enum):
+    write_vocab = "write_vocab"        # 1. Viết lại từ vựng đã học
+    check_notebook = "check_notebook"  # 2. Chụp vở và xác nhận
+    quiz = "quiz"                      # 3. Trắc nghiệm 25 câu
+    writing = "writing"                # 4. Luyện viết và ngữ pháp 20 câu
+    listening = "listening"            # 5. Luyện nghe
+    report = "report"                  # 6. Báo cáo tổng kết
+    homework = "homework"              # 7. Bài tập về nhà
+
+
+# Thứ tự bắt buộc của quy trình — index nhỏ hơn phải xong trước khi mở bước sau
+STUDY_STEP_ORDER: list[StudyStep] = [
+    StudyStep.write_vocab,
+    StudyStep.check_notebook,
+    StudyStep.quiz,
+    StudyStep.writing,
+    StudyStep.listening,
+    StudyStep.report,
+    StudyStep.homework,
+]
+
+
+class StudySession(Base):
+    """Phiên học của một ngày — tối đa 1 phiên/người/ngày.
+
+    Lưu bước hiện tại và kết quả từng bước (JSON) để khôi phục tiến độ
+    sau khi tải lại trang hoặc chuyển thiết bị. Bước sau chỉ mở khi bước
+    trước hoàn thành — kiểm tra ở backend, không chỉ khóa nút trên frontend.
+    """
+    __tablename__ = "study_sessions"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(String(32), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    session_date: Mapped[dt.date] = mapped_column(Date, default=dt.date.today)
+    current_step: Mapped[StudyStep] = mapped_column(Enum(StudyStep), default=StudyStep.write_vocab)
+    finished: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Kết quả từng bước: {step: {...kết quả chấm/số liệu...}}
+    step_results: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=_now)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=_now, onupdate=_now)

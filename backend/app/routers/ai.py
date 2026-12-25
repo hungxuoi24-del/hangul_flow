@@ -282,6 +282,48 @@ def ai_daily_plan(db: Session = Depends(get_db), user: User = Depends(get_curren
 
 
 # ---------------------------------------------------------------------------
+# Chụp vở đối chiếu (bước 2 của buổi học)
+# ---------------------------------------------------------------------------
+
+@router.post("/check-notebook")
+async def check_notebook(
+    file: UploadFile = File(..., description="Ảnh vở đã viết bài (1 ảnh/lần)"),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Gửi ảnh vở, Gemini đối chiếu với các từ người học đang học.
+
+    Kết quả chỉ là GỢI Ý chấm — người dùng xác nhận trước khi lưu vào phiên học.
+    Khi thiếu key/hết quota → trả 503 kèm hướng dẫn tự đối chiếu.
+    """
+    from fastapi import status as http_status
+
+    data = await file.read()
+    mime = file.content_type or "image/jpeg"
+    if not ai_service.is_enabled():
+        raise HTTPException(
+            status_code=http_status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Chức năng chụp vở cần Gemini API. Bạn vẫn có thể tự đối chiếu bài vở và tự đánh giá.",
+        )
+    # Danh sách từ được giao: từ vựng gần nhất của người học (tối đa 20)
+    vocabs = (
+        db.query(Vocabulary)
+        .filter(Vocabulary.user_id == user.id)
+        .order_by(Vocabulary.created_at.desc())
+        .limit(20)
+        .all()
+    )
+    if not vocabs:
+        raise HTTPException(status_code=409, detail="Bạn chưa có từ vựng nào được giao. Hãy tạo bài học trước.")
+    assigned = [{"korean": v.korean, "vietnamese": v.vietnamese} for v in vocabs]
+    try:
+        result = ai_service.check_notebook(data, mime, assigned)
+    except ai_service.GeminiError as exc:
+        raise HTTPException(status_code=http_status.HTTP_503_SERVICE_UNAVAILABLE, detail=exc.message) from exc
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Giải thích câu sai
 # ---------------------------------------------------------------------------
 

@@ -386,6 +386,91 @@ Trả về JSON: {{"tasks": [{{"title": "...", "description": "...", "goal": "..
 
 
 # ---------------------------------------------------------------------------
+# 5. Chụp vở đối chiếu — đánh giá chữ viết tay của người học
+# ---------------------------------------------------------------------------
+
+def check_notebook(
+    image_data: bytes,
+    mime: str,
+    assigned_items: list[dict],
+) -> dict:
+    """Đối chiếu ảnh vở với danh mục từ được giao.
+
+    Trả về {items: [{korean, vietnamese, status: correct|wrong|unreadable,
+    written_text?, note}], ocr_unreadable_count, ai_unavailable, message}.
+    Phân biệt lỗi OCR (không đọc được chữ) với lỗi của người học (đọc được
+    nhưng sai) — không dùng confidence tự khai báo của AI làm xác suất chính xác.
+    """
+    if not is_enabled():
+        raise GeminiError(
+            "Chức năng chụp vở cần Gemini API. Bạn vẫn có thể tự đối chiếu và tự đánh giá trong bước viết từ vựng."
+        )
+    err = _check_image(image_data, mime)
+    if err:
+        raise GeminiError(err)
+
+    items_json = json.dumps(assigned_items, ensure_ascii=False)
+    prompt = f"""Bạn là giáo viên chấm bài vở tiếng Hàn của học viên Việt Nam mới bắt đầu.
+
+Dưới đây là DANH SÁCH TỪ ĐƯỢC GIAO (người học phải viết những từ này vào vở):
+{items_json}
+
+Và đây là ẢNH VỞ của người học.
+
+Nhiệm vụ: đối chiếu TỪNG từ trong danh sách với chữ viết thực tế trên ảnh.
+Phân biệt rõ HAI loại khác nhau:
+- "unreadable": chữ trên ảnh mờ, lộn xộn hoặc quá xấu mà BẠN không đọc được → đây là hạn chế OCR, KHÔNG phải lỗi của người học.
+- "correct" hoặc "wrong": chữ đọc được rõ ràng → so sánh với từ được giao và đánh giá đúng/sai chính tả.
+
+Trả về JSON: {{"items": [
+  {{"korean": "từ được giao", "vietnamese": "nghĩa",
+    "status": "correct" | "wrong" | "unreadable",
+    "written_text": "chữ bạn đọc được từ ảnh (nếu đọc được)",
+    "note": "ghi chú ngắn tiếng Việt (vd: thiếu nét, nhầm nguyên âm)"}}]}}
+
+Chỉ đánh giá những từ CÓ trong danh sách được giao. Không bịa thêm từ khác."""
+
+    parts: list[dict] = [
+        {"text": prompt},
+        {"inlineData": {"mimeType": mime, "data": base64.standard_b64encode(image_data).decode("ascii")}},
+    ]
+    raw = _call_gemini(parts)
+    data = _parse_json(raw)
+
+    valid_statuses = {"correct", "wrong", "unreadable"}
+    assigned_keys = {item.get("korean", "") for item in assigned_items}
+    items = []
+    for it in data.get("items", [])[:50]:
+        try:
+            status = str(it.get("status", "unreadable"))
+            if status not in valid_statuses:
+                status = "unreadable"
+            korean = str(it.get("korean", ""))[:120]
+            if not korean or korean not in assigned_keys:
+                continue  # bỏ mục không thuộc danh sách giao
+            items.append(
+                {
+                    "korean": korean,
+                    "vietnamese": str(it.get("vietnamese", ""))[:300],
+                    "status": status,
+                    "written_text": str(it.get("written_text", ""))[:200],
+                    "note": str(it.get("note", ""))[:500],
+                }
+            )
+        except Exception:  # noqa: BLE001 — bỏ mục lỗi, giữ phần còn lại
+            continue
+    if not items:
+        raise GeminiError("Không đọc được nội dung nào khớp danh sách từ được giao. Vui lòng chụp rõ vở hơn.")
+    unreadable = sum(1 for it in items if it["status"] == "unreadable")
+    return {
+        "items": items,
+        "ocr_unreadable_count": unreadable,
+        "ai_unavailable": False,
+        "message": None,
+    }
+
+
+# ---------------------------------------------------------------------------
 # 4. Giải thích câu sai bằng tiếng Việt
 # ---------------------------------------------------------------------------
 
