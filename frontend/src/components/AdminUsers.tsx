@@ -1,11 +1,28 @@
 /** Phần quản trị tài khoản — chỉ hiển thị với admin.
  *
- * Tạo tài khoản mới, khóa/mở khóa, đặt lại mật khẩu.
+ * Tạo tài khoản mới, khóa/mở khóa, đặt lại mật khẩu,
+ * theo dõi hoạt động học của từng thành viên.
  */
 import { useCallback, useEffect, useState } from "react";
-import { api, type AdminUserOut } from "../lib/api";
+import { api, type AdminUserOut, type AdminUserActivity } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { Badge, Button, Card, ErrorBanner, Input, Label, Modal, SuccessBanner, Spinner } from "../components/ui";
+
+function fmtDate(iso: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+const STEP_VI: Record<string, string> = {
+  write_vocab: "Bước 1: Viết từ vựng",
+  check_notebook: "Bước 2: Chụp vở",
+  quiz: "Bước 3: Trắc nghiệm",
+  writing: "Bước 4: Luyện viết",
+  listening: "Bước 5: Luyện nghe",
+  report: "Bước 6: Báo cáo",
+  homework: "Bước 7: BTVN",
+};
 
 function AdminUsers() {
   const [users, setUsers] = useState<AdminUserOut[]>([]);
@@ -13,6 +30,9 @@ function AdminUsers() {
   const [error, setError] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [activity, setActivity] = useState<AdminUserActivity[] | null>(null);
+  const [showActivity, setShowActivity] = useState(false);
+  const [loadingActivity, setLoadingActivity] = useState(false);
   const { user: me } = useAuth();
 
   // Biểu mẫu tạo mới
@@ -32,6 +52,19 @@ function AdminUsers() {
   }, []);
 
   useEffect(load, [load]);
+
+  const loadActivity = async () => {
+    setLoadingActivity(true);
+    try {
+      const data = await api.get<AdminUserActivity[]>("/admin/users/activity");
+      setActivity(data);
+      setShowActivity(true);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoadingActivity(false);
+    }
+  };
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,9 +124,14 @@ function AdminUsers() {
     <Card className="space-y-3 px-5 py-5">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-neutral-900">Quản trị tài khoản</h2>
-        <Button size="sm" onClick={() => setShowCreate(true)}>
-          Tạo tài khoản
-        </Button>
+        <div className="flex gap-2">
+          <Button size="sm" variant="secondary" onClick={() => void loadActivity()} disabled={loadingActivity}>
+            {loadingActivity ? "Đang tải…" : "Theo dõi hoạt động"}
+          </Button>
+          <Button size="sm" onClick={() => setShowCreate(true)}>
+            Tạo tài khoản
+          </Button>
+        </div>
       </div>
       {notice && <SuccessBanner message={notice} />}
 
@@ -147,6 +185,42 @@ function AdminUsers() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={showActivity} onClose={() => setShowActivity(false)} title="Hoạt động thành viên">
+        <div className="max-h-[65vh] space-y-3 overflow-y-auto pr-1">
+          {(activity ?? []).map((a) => (
+            <div key={a.id} className="rounded-xl border border-neutral-200 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-medium text-neutral-900">
+                  {a.display_name || a.username}
+                  {a.is_admin && <Badge tone="primary">Quản trị</Badge>}
+                  {!a.is_active && <Badge tone="danger">Đã khóa</Badge>}
+                </div>
+                <span className="text-[11px] text-neutral-400">Hoạt động cuối: {fmtDate(a.last_active)}</span>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-neutral-600 sm:grid-cols-3">
+                <span>📚 Từ vựng: <b>{a.vocab_count}</b></span>
+                <span>📝 Ngữ pháp: <b>{a.grammar_count}</b></span>
+                <span>✍️ Luyện tập: <b>{a.practice_total}</b></span>
+                <span>
+                  ✓ Chính xác: <b>{a.practice_accuracy !== null ? `${a.practice_accuracy}%` : "—"}</b>
+                </span>
+                <span>
+                  ✅ Nhiệm vụ: <b>{a.tasks_done}/{a.tasks_total}</b>
+                </span>
+                <span>
+                  {a.today_finished
+                    ? "🎓 Học xong hôm nay"
+                    : a.today_step
+                      ? `⏳ ${STEP_VI[a.today_step] ?? a.today_step}`
+                      : "💤 Chưa học hôm nay"}
+                </span>
+              </div>
+            </div>
+          ))}
+          {(activity ?? []).length === 0 && <p className="text-sm text-neutral-400">Chưa có dữ liệu.</p>}
+        </div>
       </Modal>
     </Card>
   );

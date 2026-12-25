@@ -2,7 +2,10 @@
  *
  * URL backend cấu hình qua biến môi trường Vite:
  *  - Dev: mặc định rỗng → dùng proxy /api của Vite (vite.config.ts)
- *  - Production: đặt VITE_API_BASE=https://api.example.com trong .env của frontend
+ *  - Production: để RỖNG → dùng proxy /api của Vercel (vercel.json rewrite
+ *    /api/* sang Render). Cùng origin giúp cookie phiên là first-party —
+ *    Safari/iOS không chặn như cookie bên thứ ba.
+ *  - Chỉ đặt VITE_API_BASE khi backend chạy ở domain khác KHÔNG qua proxy.
  */
 const BASE = (import.meta.env.VITE_API_BASE ?? "") + "/api/v1";
 
@@ -303,4 +306,23 @@ export interface AdminUserOut {
   display_name: string;
   is_admin: boolean;
   is_active: boolean;
+}
+
+export interface AdminUserActivity {
+  id: string;
+  username: string;
+  display_name: string;
+  is_admin: boolean;
+  is_active: boolean;
+  created_at: string;
+  vocab_count: number;
+  grammar_count: number;
+  practice_total: number;
+  practice_correct: number;
+  practice_accuracy: number | null;
+  tasks_done: number;
+  tasks_total: number;
+  today_step: string | null;
+  today_finished: boolean;
+  last_active: string | null;
 }

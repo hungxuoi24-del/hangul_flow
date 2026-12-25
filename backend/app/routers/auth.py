@@ -154,6 +154,83 @@ def list_users(admin: User = Depends(get_admin_user), db: Session = Depends(get_
     ]
 
 
+# ---------------------------------------------------------------------------
+# Theo dõi hoạt động thành viên (chỉ admin)
+# ---------------------------------------------------------------------------
+
+@admin_router.get("/activity")
+def list_user_activity(admin: User = Depends(get_admin_user), db: Session = Depends(get_db)):
+    """Tổng hợp hoạt động học của từng thành viên cho trang quản trị.
+
+    Mỗi người dùng: số từ vựng/ngữ pháp, số lần luyện tập, tỉ lệ đúng,
+    buổi học hôm nay (bước đang ở / đã xong), số nhiệm vụ hoàn thành,
+    lần hoạt động cuối.
+    """
+    from datetime import timezone, timedelta
+
+    from app.models import (
+        GrammarPoint,
+        PracticeLog,
+        StudySession,
+        Task,
+        Vocabulary,
+    )
+
+    vn_tz = timezone(timedelta(hours=7))
+    today = dt.datetime.now(vn_tz).date()
+
+    users = db.query(User).order_by(User.created_at).all()
+    result = []
+    for u in users:
+        vocab_count = db.query(Vocabulary).filter(Vocabulary.user_id == u.id).count()
+        grammar_count = db.query(GrammarPoint).filter(GrammarPoint.user_id == u.id).count()
+        practice_total = db.query(PracticeLog).filter(PracticeLog.user_id == u.id).count()
+        practice_correct = (
+            db.query(PracticeLog).filter(PracticeLog.user_id == u.id, PracticeLog.is_correct.is_(True)).count()
+        )
+        tasks_done = db.query(Task).filter(Task.user_id == u.id, Task.status == "done").count()
+        tasks_total = db.query(Task).filter(Task.user_id == u.id).count()
+
+        session_today = (
+            db.query(StudySession)
+            .filter(StudySession.user_id == u.id, StudySession.session_date == today)
+            .first()
+        )
+        last_practice = (
+            db.query(PracticeLog)
+            .filter(PracticeLog.user_id == u.id)
+            .order_by(PracticeLog.created_at.desc())
+            .first()
+        )
+        last_active = last_practice.created_at if last_practice else None
+        if last_active is not None:
+            last_active_iso = last_active.replace(tzinfo=timezone.utc).astimezone(vn_tz).isoformat()
+        else:
+            last_active_iso = None
+
+        result.append(
+            {
+                "id": u.id,
+                "username": u.username,
+                "display_name": u.display_name,
+                "is_admin": u.is_admin,
+                "is_active": u.is_active,
+                "created_at": u.created_at.replace(tzinfo=timezone.utc).astimezone(vn_tz).isoformat(),
+                "vocab_count": vocab_count,
+                "grammar_count": grammar_count,
+                "practice_total": practice_total,
+                "practice_correct": practice_correct,
+                "practice_accuracy": round(practice_correct / practice_total * 100) if practice_total else None,
+                "tasks_done": tasks_done,
+                "tasks_total": tasks_total,
+                "today_step": session_today.current_step.value if session_today else None,
+                "today_finished": session_today.finished if session_today else False,
+                "last_active": last_active_iso,
+            }
+        )
+    return result
+
+
 @admin_router.post("", response_model=UserOut, status_code=201)
 def create_user(payload: UserCreateIn, admin: User = Depends(get_admin_user), db: Session = Depends(get_db)):
     exists = db.query(User).filter(User.username == payload.username).first()
