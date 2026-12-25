@@ -5,6 +5,7 @@ import { useAuth } from "../lib/auth";
 
 const NAV = [
   { to: "/", label: "Tổng quan", icon: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
+  { to: "/buoi-hoc", label: "Buổi học hôm nay", icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
   { to: "/lessons", label: "Bài học của tôi", icon: "M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 016.5 22H20V2H6.5A2.5 2.5 0 004 4.5v15z" },
   { to: "/vocabulary", label: "Từ vựng", icon: "M4 6h16M4 12h16M4 18h10" },
   { to: "/grammar", label: "Ngữ pháp", icon: "M8 9l-4 3 4 3m8-6l4 3-4 3m-3-9l-2 12" },

@@ -218,6 +218,36 @@ export interface AppSettings {
   [key: string]: unknown;
 }
 
+// ---------------------------------------------------------------------------
+// Buổi học hôm nay (study session)
+// ---------------------------------------------------------------------------
+
+export interface StudySessionOut {
+  id: string;
+  session_date: string;
+  current_step: string;
+  step_label: string;
+  finished: boolean;
+  step_results: Record<string, Record<string, unknown>>;
+  steps: { step: string; label: string; done: boolean }[];
+}
+
+export interface WritingQuestion {
+  type: string;
+  prompt_vi: string;
+  prompt_ko?: string;
+  options?: string[];
+  answer?: string;
+}
+
+export interface ListeningQuestion {
+  type: string;
+  question: string;
+  options: string[];
+  audio_text?: string;
+  prompt?: string;
+}
+
 export interface PracticeResult {
   ok: boolean;
   next_due: string;

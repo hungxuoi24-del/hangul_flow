@@ -10,6 +10,7 @@ import Vocabulary from "./pages/Vocabulary";
 import Grammar from "./pages/Grammar";
 import Practice from "./pages/Practice";
 import Review from "./pages/Review";
+import StudySession from "./pages/StudySession";
 import Progress from "./pages/Progress";
 import Settings from "./pages/Settings";
 import Account from "./pages/Account";
@@ -25,6 +26,7 @@ export default function App() {
             <Layout>
               <Routes>
                 <Route path="/" element={<Dashboard />} />
+                <Route path="/buoi-hoc" element={<StudySession />} />
                 <Route path="/lessons" element={<Lessons />} />
                 <Route path="/lessons/new" element={<LessonNew />} />
                 <Route path="/lessons/:id" element={<LessonDetail />} />
