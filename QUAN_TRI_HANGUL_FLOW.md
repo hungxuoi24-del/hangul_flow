@@ -241,6 +241,23 @@ python -m app.cli set-admin hocvien01 off
 
 Không có mật khẩu mặc định trong source code.
 
+### Theo dõi hoạt động thành viên
+
+Mở **Cài đặt → Quản trị tài khoản → nút "Theo dõi hoạt động"** — bảng tổng hợp
+cho từng người dùng, dữ liệu thật từ database:
+
+| Số liệu | Ý nghĩa |
+|---|---|
+| Từ vựng / Ngữ pháp | Tổng số mục người đó đã nhập |
+| Luyện tập | Số lần trả lời bài tập (practice_logs) |
+| Chính xác | Tỉ lệ đúng của các lần luyện |
+| Nhiệm vụ | Đã hoàn thành / tổng số nhiệm vụ được giao |
+| Buổi học hôm nay | Bước đang làm (1–7) hoặc "Học xong hôm nay" |
+| Hoạt động cuối | Thời điểm luyện tập gần nhất (giờ VN) |
+
+Endpoint tương ứng: `GET /api/v1/admin/users/activity` (chỉ admin, 403 với người thường).
+Người không hoạt động 2 tuần trở lên sẽ hiện "Hoạt động cuối: —" — nên nhắc nhở.
+
 ---
 
 ## 7. Các chức năng AI
@@ -295,6 +312,9 @@ Các endpoint:
 - [ ] Sai 5 lần thì khóa tạm thời.
 - [ ] Đăng xuất xong không truy cập được API cần đăng nhập.
 - [ ] Đổi mật khẩu làm mất các phiên cũ phù hợp.
+- [ ] Đăng nhập trên iPhone/iPad (Safari) giữ được phiên sau khi reload —
+  kiểm tra vercel.json còn rewrite `/api/*` sang Render (cùng origin,
+  cookie first-party; Safari chặn cookie bên thứ ba).
 
 ### Phân quyền dữ liệu
 
